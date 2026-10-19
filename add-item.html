@@ -421,7 +421,7 @@
         var lat = parseFloat(pos.coords.latitude.toFixed(6));
         var lon = parseFloat(pos.coords.longitude.toFixed(6));
         // Update Supabase
-        await fetch(SUPA_URL + '/rest/v1/rpc/dl_update_location', {
+        var locRes = await fetch(SUPA_URL + '/rest/v1/rpc/dl_update_location', {
           method: 'POST',
           headers: {
             'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY,
@@ -430,6 +430,13 @@
           },
           body: JSON.stringify({ p_token: currentUser.session_token, p_lat: lat, p_lon: lon })
         });
+        if (!locRes.ok) {
+          display.textContent = 'Could not save location. Try again.';
+          display.style.color = 'var(--err)';
+          btn.textContent = '📍 Update My Location';
+          btn.disabled = false;
+          return;
+        }
         // Update localStorage
         currentUser.lat = lat;
         currentUser.lon = lon;
