@@ -327,7 +327,8 @@
       `${SUPA_URL}/rest/v1/rpc/dl_get_items`,
       { method: 'POST', headers: rpcHeaders, body: JSON.stringify({ p_token: currentUser.session_token }) }
     );
-    const allItems = r1.ok ? await r1.json() : [];
+    if (!r1.ok) throw new Error('Could not load tracked items');
+    const allItems = await r1.json();
     alertedItems = (allItems || []).filter(i => i.active);
 
     // 2. Load submitted reviews (own reviews only, resolved server-side from session)
@@ -335,14 +336,16 @@
       `${SUPA_URL}/rest/v1/rpc/dl_get_my_reviews`,
       { method: 'POST', headers: rpcHeaders, body: JSON.stringify({ p_token: currentUser.session_token }) }
     );
-    reviewedItems = r2.ok ? await r2.json() : [];
+    if (!r2.ok) throw new Error('Could not load your submitted reviews');
+    reviewedItems = await r2.json();
 
     // 3. Load bonus_slots
     const r3 = await fetch(
       `${SUPA_URL}/rest/v1/rpc/dl_get_profile`,
       { method: 'POST', headers: rpcHeaders, body: JSON.stringify({ p_token: currentUser.session_token }) }
     );
-    const subData    = r3.ok ? await r3.json() : [];
+    if (!r3.ok) throw new Error('Could not load your bonus slots');
+    const subData    = await r3.json();
     const bonusSlots = subData.length > 0 ? (subData[0].bonus_slots || 0) : 0;
     document.getElementById('bonus-count').textContent = bonusSlots;
 
