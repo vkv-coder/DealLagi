@@ -292,50 +292,39 @@ Na deal chute, na dil tute! 😄`;
   }
 
   async function loadUserItems() {
-    try {
-      const res = await fetch(
-        `${SUPA_URL}/rest/v1/rpc/dl_get_items`,
-        { method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Profile': SCHEMA, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ p_token: currentUser.session_token }) }
-      );
-      const userItems = res.ok ? await res.json() : [];
+    const res = await fetch(
+      `${SUPA_URL}/rest/v1/rpc/dl_get_items`,
+      { method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Profile': SCHEMA, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: currentUser.session_token }) }
+    );
+    if (!res.ok) throw new Error('Could not load items');
+    const userItems = await res.json();
 
-      document.getElementById('stat-items').textContent = Array.isArray(userItems) ? userItems.length : 0;
+    document.getElementById('stat-items').textContent = Array.isArray(userItems) ? userItems.length : 0;
 
-      const container = document.getElementById('items-list');
+    const container = document.getElementById('items-list');
 
-      if (!Array.isArray(userItems) || userItems.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">🔍</div>
-            <div class="empty-title">No items tracked yet!</div>
-            <div class="empty-sub">Add products you want to track and get deal alerts</div>
-            <button class="empty-btn" onclick="window.location.href='add-item.html'">➕ Add Your First Item</button>
-          </div>`;
-        return;
-      }
-
-      const emojis = ['🛒','📦','🏷️','🍦','🧃','🍕','🧴','🥤'];
-      container.innerHTML = userItems.map((ui, idx) => `
-        <div class="item-card">
-          <div class="item-emoji">${emojis[idx % emojis.length]}</div>
-          <div class="item-info">
-            <div class="item-name">${ui.item_name || 'Unknown Item'}</div>
-            <div class="item-meta">${ui.platform || 'Swiggy'}</div>
-          </div>
-          <div class="item-badge ${ui.active ? '' : 'paused'}">${ui.active ? '✅ Active' : '⏳ Pending'}</div>
-        </div>`).join('');
-
-    } catch(e) {
-      document.getElementById('stat-items').textContent = '0';
-      document.getElementById('items-list').innerHTML = `
+    if (!Array.isArray(userItems) || userItems.length === 0) {
+      container.innerHTML = `
         <div class="empty-state">
           <div class="empty-icon">🔍</div>
           <div class="empty-title">No items tracked yet!</div>
           <div class="empty-sub">Add products you want to track and get deal alerts</div>
           <button class="empty-btn" onclick="window.location.href='add-item.html'">➕ Add Your First Item</button>
         </div>`;
+      return;
     }
+
+    const emojis = ['🛒','📦','🏷️','🍦','🧃','🍕','🧴','🥤'];
+    container.innerHTML = userItems.map((ui, idx) => `
+      <div class="item-card">
+        <div class="item-emoji">${emojis[idx % emojis.length]}</div>
+        <div class="item-info">
+          <div class="item-name">${ui.item_name || 'Unknown Item'}</div>
+          <div class="item-meta">${ui.platform || 'Swiggy'}</div>
+        </div>
+        <div class="item-badge ${ui.active ? '' : 'paused'}">${ui.active ? '✅ Active' : '⏳ Pending'}</div>
+      </div>`).join('');
   }
 
   function handleLogout() {

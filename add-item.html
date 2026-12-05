@@ -270,7 +270,8 @@
         { method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Profile': SCHEMA, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_token: currentUser.session_token }) }
       );
-      const items = res.ok ? await res.json() : [];
+      if (!res.ok) throw new Error('Could not load current items');
+      const items = await res.json();
       currentItemCount = Array.isArray(items) ? items.length : 0;
 
       const subRes = await fetch(
@@ -278,7 +279,8 @@
         { method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': `Bearer ${SUPA_KEY}`, 'Content-Profile': SCHEMA, 'Content-Type': 'application/json' },
           body: JSON.stringify({ p_token: currentUser.session_token }) }
       );
-      const subData    = subRes.ok ? await subRes.json() : [];
+      if (!subRes.ok) throw new Error('Could not load profile');
+      const subData    = await subRes.json();
       const bonusSlots = subData.length > 0 ? (subData[0].bonus_slots || 0) : 0;
       totalSlots       = MAX_ITEMS + bonusSlots;
       const remaining  = totalSlots - currentItemCount;
@@ -315,7 +317,9 @@
       }
     } catch(e) {
       console.error(e);
-      document.getElementById('slots-text').textContent = '0 of 3 slots used';
+      document.getElementById('slots-text').textContent = 'Could not load your slot usage';
+      document.getElementById('form-section').style.display = 'none';
+      showErr('Could not load your current items. Please reload the page before adding a new one.');
     }
   }
 

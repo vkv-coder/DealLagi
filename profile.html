@@ -201,7 +201,8 @@
         SUPA_URL + '/rest/v1/rpc/dl_get_profile',
         { method: 'POST', headers: Object.assign({}, H, { 'Content-Type': 'application/json', 'Content-Profile': SCHEMA }), body: JSON.stringify({ p_token: currentUser.session_token }) }
       );
-      var data = res.ok ? await res.json() : [];
+      if (!res.ok) throw new Error('Could not load profile');
+      var data = await res.json();
       if (!data.length) { window.location.href = '/'; return; }
       var user = data[0];
 
